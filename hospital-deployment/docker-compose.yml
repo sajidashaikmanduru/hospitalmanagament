@@ -1,0 +1,34 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: hospital-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: hospitaldb
+    ports:
+      - "3306:3306"
+
+  backend:
+    build:
+      context: ../hospital-backend-main
+    container_name: hospital-backend
+    restart: always
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hospitaldb
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+
+  frontend:
+    build:
+      context: ../hospital-frontend-main
+    container_name: hospital-frontend
+    restart: always
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
